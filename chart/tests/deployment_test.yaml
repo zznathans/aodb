@@ -80,6 +80,91 @@ tests:
           path: spec.template.spec.containers[0].env[1].value
           value: mongodb://example-mongo:27017/aodb
 
+  - it: reads MONGO_URL from mongoUrlSecret when set, over mongoUrl and mongo.enabled
+    set:
+      aodbApi.dumpUrl: https://example.invalid/171003.xml.zip
+      aodbApi.mongoUrl: mongodb://example-mongo:27017/aodb
+      aodbApi.mongo.enabled: true
+      aodbApi.mongoUrlSecret.name: aodb-mongo
+      aodbApi.mongoUrlSecret.key: MONGO_URL
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[1]
+          value:
+            name: MONGO_URL
+            valueFrom:
+              secretKeyRef:
+                name: aodb-mongo
+                key: MONGO_URL
+      - notExists:
+          path: spec.template.spec.initContainers
+
+  - it: ignores mongoUrlSecret unless both name and key are set
+    set:
+      aodbApi.dumpUrl: https://example.invalid/171003.xml.zip
+      aodbApi.mongoUrl: mongodb://example-mongo:27017/aodb
+      aodbApi.mongoUrlSecret.name: aodb-mongo
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].env[1].value
+          value: mongodb://example-mongo:27017/aodb
+
+  - it: adds extraVolumes and extraVolumeMounts
+    set:
+      aodbApi.dumpUrl: https://example.invalid/171003.xml.zip
+      aodbApi.mongoUrl: mongodb://example-mongo:27017/aodb
+      aodbApi.extraVolumes:
+        - name: mongo-ca
+          secret:
+            secretName: aodb-mongo-ca
+      aodbApi.extraVolumeMounts:
+        - name: mongo-ca
+          mountPath: /etc/aodb
+          readOnly: true
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: mongo-ca
+            secret:
+              secretName: aodb-mongo-ca
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: mongo-ca
+            mountPath: /etc/aodb
+            readOnly: true
+
+  - it: keeps the analytics volume alongside extraVolumes
+    set:
+      aodbApi.dumpUrl: https://example.invalid/171003.xml.zip
+      aodbApi.mongoUrl: mongodb://example-mongo:27017/aodb
+      aodbApi.analyticsHtml: "<script></script>"
+      aodbApi.extraVolumes:
+        - name: mongo-ca
+          secret:
+            secretName: aodb-mongo-ca
+      aodbApi.extraVolumeMounts:
+        - name: mongo-ca
+          mountPath: /etc/aodb
+    asserts:
+      - lengthEqual:
+          path: spec.template.spec.volumes
+          count: 2
+      - lengthEqual:
+          path: spec.template.spec.containers[0].volumeMounts
+          count: 2
+
+  - it: no volumes by default
+    set:
+      aodbApi.dumpUrl: https://example.invalid/171003.xml.zip
+      aodbApi.mongoUrl: mongodb://example-mongo:27017/aodb
+    asserts:
+      - notExists:
+          path: spec.template.spec.volumes
+      - notExists:
+          path: spec.template.spec.containers[0].volumeMounts
+
   - it: no REDIS_URL by default (Redis is an optional cache, not required)
     set:
       aodbApi.dumpUrl: https://example.invalid/171003.xml.zip

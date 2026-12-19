@@ -13,6 +13,17 @@ aodbApi:
   # fall back to.
   mongoUrl: ""
 
+  # -- Read MONGO_URL from a key of an existing Secret instead of aodbApi.mongoUrl, for a URL
+  # that carries credentials (e.g. one an ExternalSecret builds from a managed database's
+  # connection details). Set both name and key to use it; it takes precedence over
+  # aodbApi.mongoUrl and aodbApi.mongo.enabled. A CA file the URL refers to (tlsCAFile=...) can
+  # be mounted with aodbApi.extraVolumes and aodbApi.extraVolumeMounts.
+  mongoUrlSecret:
+    # -- Name of the Secret holding the connection URL.
+    name: ""
+    # -- Key within that Secret.
+    key: ""
+
   mongo:
     # -- Deploy a bundled MongoDB instance (a plain single-replica StatefulSet - no operator
     # assumed, unlike aodbApi.redis below) alongside this app, instead of requiring an
@@ -172,6 +183,14 @@ aodbApi:
   # MONGO_URL and REDIS_URL. Each entry is a raw Kubernetes EnvVar (supports valueFrom, e.g.
   # secretKeyRef) - e.g. for API_ANALYTICS_KEY (see the app's own README).
   extraEnv: []
+
+  # -- Extra volumes to add to the pod, as raw Kubernetes Volumes - e.g. a Secret holding the
+  # CA certificate a managed MongoDB's TLS connection is verified against.
+  extraVolumes: []
+
+  # -- Extra volume mounts for the app container, as raw Kubernetes VolumeMounts, for
+  # aodbApi.extraVolumes.
+  extraVolumeMounts: []
 
   # -- Raw HTML for client-side analytics (e.g. a Cloudflare beacon or Google Analytics
   # snippet), included verbatim on /api and every browse UI page - see the app's own
