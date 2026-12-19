@@ -29,7 +29,9 @@ spec:
       # Mongo-backed HTTP service - so the default-mounted SA token would
       # just be unused attack surface.
       automountServiceAccountToken: false
-      {{- if and .Values.aodbApi.mongo.enabled (not .Values.aodbApi.mongoUrl) }}
+      {{- $mongoSecret := .Values.aodbApi.mongoUrlSecret }}
+      {{- $useMongoSecret := and $mongoSecret.name $mongoSecret.key }}
+      {{- if and .Values.aodbApi.mongo.enabled (not .Values.aodbApi.mongoUrl) (not $useMongoSecret) }}
       initContainers:
         - name: wait-for-mongo
           # The app itself has no connection retry (api/app/mongo_client.py) -
@@ -72,7 +74,14 @@ spec:
             - name: DUMP_URL
               value: {{ required "aodbApi.dumpUrl is required" .Values.aodbApi.dumpUrl | quote }}
             - name: MONGO_URL
+              {{- if $useMongoSecret }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $mongoSecret.name }}
+                  key: {{ $mongoSecret.key }}
+              {{- else }}
               value: {{ include "aodb.mongoUrl" . | quote }}
+              {{- end }}
             {{- $redisUrl := include "aodb.redisUrl" . }}
             {{- if $redisUrl }}
             - name: REDIS_URL
@@ -100,12 +109,17 @@ spec:
             readOnlyRootFilesystem: true
           resources:
             {{- toYaml .Values.aodbApi.resources | nindent 12 }}
-          {{- if .Values.aodbApi.analyticsHtml }}
+          {{- if or .Values.aodbApi.analyticsHtml .Values.aodbApi.extraVolumeMounts }}
           volumeMounts:
+            {{- if .Values.aodbApi.analyticsHtml }}
             - name: analytics-html
               mountPath: /app/app/templates/_analytics.html
               subPath: _analytics.html
               readOnly: true
+            {{- end }}
+            {{- with .Values.aodbApi.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
           {{- end }}
           readinessProbe:
             httpGet:
@@ -151,9 +165,14 @@ spec:
             initialDelaySeconds: 60
             periodSeconds: 15
             failureThreshold: 16
-      {{- if .Values.aodbApi.analyticsHtml }}
+      {{- if or .Values.aodbApi.analyticsHtml .Values.aodbApi.extraVolumes }}
       volumes:
+        {{- if .Values.aodbApi.analyticsHtml }}
         - name: analytics-html
           configMap:
             name: {{ .Release.Name }}-analytics-html
+        {{- end }}
+        {{- with .Values.aodbApi.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- end }}
