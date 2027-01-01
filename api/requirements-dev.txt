@@ -354,9 +354,9 @@ email-validator==2.3.0 \
     # via
     #   fastapi
     #   pydantic
-fakeredis==2.42.0 \
-    --hash=sha256:79d20d3721e84ea7f6703b315d6868acefcea16a4aabd2e60d6a25324ecfd5b7 \
-    --hash=sha256:d61574efa23a72cd8e67c1c15a36fea793d379f33d31c7dc1c027f4b977582fa
+fakeredis==2.42.1 \
+    --hash=sha256:10ef338dba186cadaca2ca350f28317f625bcef2e38e4138a6fa805f00566cf0 \
+    --hash=sha256:bf331e11129a98bc7023f5781bf746115d80f012b6bd3dccb7deb3af06f15824
     # via -r api/requirements-dev.in
 fastapi[standard]==0.170.1 \
     --hash=sha256:25253ed7e676f31d5d5b3992e106407feae8b679667a54630b7fee7c476b80d0 \
