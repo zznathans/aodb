@@ -358,9 +358,9 @@ fakeredis==2.42.0 \
     --hash=sha256:79d20d3721e84ea7f6703b315d6868acefcea16a4aabd2e60d6a25324ecfd5b7 \
     --hash=sha256:d61574efa23a72cd8e67c1c15a36fea793d379f33d31c7dc1c027f4b977582fa
     # via -r api/requirements-dev.in
-fastapi[standard]==0.169.1 \
-    --hash=sha256:2c3bdf812f96a5c4da374312e888acf53616422f1bd37245ad012d8fd8fb1538 \
-    --hash=sha256:36fc8b54417050d6f22dda732c604764e0a433130430019cca8b9ade5ebca995
+fastapi[standard]==0.170.1 \
+    --hash=sha256:25253ed7e676f31d5d5b3992e106407feae8b679667a54630b7fee7c476b80d0 \
+    --hash=sha256:b193cbcdd04fb9ceaab462039042ac651277c4bd9d03f9ad60b909f9c56607c9
     # via
     #   -r api/requirements.in
     #   api-analytics

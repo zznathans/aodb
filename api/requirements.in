@@ -1,4 +1,4 @@
-fastapi[standard]==0.169.1
+fastapi[standard]==0.170.1
 redis==8.2.1
 motor==3.7.1
 jinja2==3.1.6
